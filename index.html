@@ -76,7 +76,7 @@ function view(){const fo=document.querySelector("footer");if(fo&&D.updated)fo.te
   const act=[...pl].sort((a,b)=>b.pm-a.pm||b.pts-a.pts||a.n.localeCompare(b.n));
   const last=D.matches.reduce((x,m)=>m[0]>x?m[0]:x,"");
   document.getElementById("upd").textContent=last?"Update terakhir: "+new Date(last+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"Belum ada data";
-  const tabs=[["rank","Peringkat"],["hari","Harian"],["jad","Jadwal"],["act","Keaktifan"],["atur","Aturan"],["hist","Pertandingan"]];if(ADMIN)tabs.push(["adm","⚙ Admin"]);
+  const tabs=[["rank","Peringkat"],["hari","Harian"],["bln","Bulanan"],["jad","Jadwal"],["act","Keaktifan"],["atur","Aturan"],["hist","Pertandingan"]];if(ADMIN)tabs.push(["adm","⚙ Admin"]);
   let h=D.demo?`<div class="note"><b>Data contoh.</b> Nama dan hasil di bawah hanya ilustrasi.${ADMIN?" Buka tab Admin untuk mulai dengan data nyata.":""}</div>`:"";
   h+=`<div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="copyLink()">🔗 Salin tautan</button></div><div id="shr"></div>`;
   h+=`<div class="kpi"><div class="k"><b>${pl.length}</b><span>Pemain berperingkat</span></div><div class="k"><b>${D.matches.length}</b><span>Pertandingan</span></div><div class="k"><b>${none.length}</b><span>Belum bertanding</span></div><div class="k"><b>${pl.length?Math.round(pl[0].r):"–"}</b><span>Rating tertinggi</span></div></div>`;
@@ -92,6 +92,7 @@ function view(){const fo=document.querySelector("footer");if(fo&&D.updated)fo.te
     h+=`<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap untuk WhatsApp</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`;
   }
   if(tab==="atur")h+=aturan();
+  if(tab==="bln")h+=bulanan(P);
   if(tab==="hari")h+=harian(P);
   if(tab==="jad"){const u=upc();h+=u.length?u.map((j,k)=>jCard(j,k===0)).join(""):`<div class="card"><h2>📅 Jadwal</h2><p class="mu" style="margin:0">Belum ada jadwal pertandingan.${ADMIN?" Tambahkan di tab Admin.":""}</p></div>`}
   if(tab==="act")h+=`<div class="card"><h2>Peringkat Keaktifan</h2><div class="sc"><table><tr><th>#</th><th>Nama</th><th class="n">Poin bulan ini</th><th class="n">Poin total</th><th class="n">Pertandingan</th></tr>`+act.map((p,i)=>`<tr class="${i<3&&p.pm?"top":""}"><td>${i+1}</td><td>${esc(p.n)}</td><td class="n"><b>${p.pm}</b></td><td class="n">${p.pts}</td><td class="n">${p.m}</td></tr>`).join("")+`</table></div><p class="mu" style="font-size:12px;margin:8px 0 0">+1 tiap pertandingan, +2 bonus untuk hari bermain minimal 2 pertandingan. Tidak memengaruhi rating; dasar reward Pemain Paling Rajin.</p></div>`;
@@ -184,7 +185,10 @@ function aturan(){
  `<div class="card"><h2>📅 Peringkat Harian</h2>`+ul([
  "Untuk tiap hari ada pertandingan: <b>menang 3 poin, seri 1 poin, kalah 0 poin</b>.",
  "Urutan: poin, selisih game, jumlah game yang dimenangkan, lalu nama. Tiap hari dihitung terpisah dari awal.",
- "Pilih hari di tab <b>Harian</b> untuk melihat peringkat dan semua hasil pertandingan hari itu."])+`</div>`+
+ "Pilih hari di tab <b>Harian</b> untuk melihat peringkat dan semua hasil pertandingan hari itu."])+`</div>`+`<div class="card"><h2>🗓️ Peringkat Bulanan</h2>`+ul([
+ "Semua pertandingan dalam satu bulan dikumpulkan: <b>menang 3 poin, seri 1 poin, kalah 0 poin</b>.",
+ "Di tab <b>Bulanan</b> Anda bisa memilih bulan dan mengurutkan menurut poin, perubahan rating bulan itu, atau persentase menang.",
+ "Pemain yang lebih sering bermain bisa mengumpulkan poin lebih banyak. Untuk melihat kemampuan, lihat juga persentase menang dan perubahan rating."])+`</div>`+
  `<div class="card"><h2>🔥 Poin Keaktifan</h2>`+ul([
  "<b>+1 poin</b> untuk setiap pertandingan yang diikuti, menang, seri, maupun kalah.",
  "<b>+2 poin bonus</b> untuk setiap hari di mana Anda bermain minimal 2 pertandingan.",
@@ -195,8 +199,31 @@ function aturan(){
  "Usahakan bermain <b>2 pertandingan atau lebih</b> dalam sehari untuk bonus keaktifan.",
  "Bermain dengan berbagai pasangan dan lawan membuat rating lebih mencerminkan kemampuan Anda.",
  "Kemenangan atas tim yang lebih kuat dan menang dengan selisih besar menambah rating paling banyak."])+`</div>`}
+let BLN=null,URUT="pt";
+function bulanan(P){
+  const bs=[...new Set(D.matches.map(m=>m[0].slice(0,7)))].sort().reverse();
+  if(!bs.length)return `<div class="card"><h2>🗓️ Peringkat Bulanan</h2><p class="mu" style="margin:0">Belum ada pertandingan.</p></div>`;
+  if(!BLN||!bs.includes(BLN))BLN=bs[0];
+  const nb=b=>new Date(b+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  const ms=D.matches.filter(m=>m[0].slice(0,7)===BLN),S={};
+  const add=(n,d,gf,ga)=>{const x=S[n]||(S[n]={n,m:0,w:0,s:0,k:0,gf:0,ga:0,ds:new Set()});x.m++;x.gf+=gf;x.ga+=ga;x.ds.add(d);if(gf>ga)x.w++;else if(gf===ga)x.s++;else x.k++};
+  ms.forEach(m=>{[m[1],m[2]].forEach(n=>add(n,m[0],m[5],m[6]));[m[3],m[4]].forEach(n=>add(n,m[0],m[6],m[5]))});
+  const L=Object.values(S).map(x=>{const p=P[x.n];let dr=0;if(p)for(const d in p.dd)if(d.slice(0,7)===BLN)dr+=p.dd[d];
+    return {...x,hari:x.ds.size,pt:3*x.w+x.s,sel:x.gf-x.ga,pct:(x.w+.5*x.s)/x.m,dr}});
+  const K={pt:x=>[x.pt,x.sel,x.gf],dr:x=>[Math.round(x.dr*10),x.pt],pct:x=>[x.m>=3?1:0,Math.round(x.pct*1000),x.m]}[URUT];
+  const cmp=(a,b)=>{const A=K(a),B=K(b);for(let i=0;i<A.length;i++)if(A[i]!==B[i])return B[i]-A[i];return a.n.localeCompare(b.n)};
+  L.sort(cmp);
+  L.forEach((x,i)=>{x.r=i&&K(x).join()===K(L[i-1]).join()?L[i-1].r:i+1});
+  const lab={pt:"poin",dr:"perubahan rating",pct:"% menang, minimal 3 main di atas"}[URUT];
+  const opt=bs.map(b=>`<option value="${b}"${b===BLN?" selected":""}>${esc(nb(b))}</option>`).join("");
+  const uo=[["pt","Poin (menang 3, seri 1, kalah 0)"],["dr","Perubahan rating bulan ini"],["pct","Persentase menang (minimal 3 main)"]].map(([v,t])=>`<option value="${v}"${v===URUT?" selected":""}>${t}</option>`).join("");
+  shareTxt=`🎾 *TIC · Rekap Bulanan*\n${nb(BLN)}\n${ms.length} pertandingan · ${L.length} pemain\n\n🏆 *Peringkat Bulanan* (urut ${lab}, Top 10)\n`+L.slice(0,10).map(x=>`${x.r}. ${x.n} – ${x.pt} poin (${x.w}M-${x.s}S-${x.k}K)`).join("\n");
+  return `<div class="card"><h2>🗓️ Peringkat Bulanan</h2><div class="grid" style="margin-bottom:10px"><div><label>Pilih bulan</label><select onchange="BLN=this.value;view()">${opt}</select></div><div><label>Urutkan berdasarkan</label><select onchange="URUT=this.value;view()">${uo}</select></div></div><div class="sc"><table><tr><th>#</th><th>Nama</th><th class="n">Main</th><th class="n">Hari main</th><th class="n">M-S-K</th><th class="n">Poin</th><th class="n">Selisih game</th><th class="n">% Menang</th><th class="n">Δ Rating</th></tr>`+
+  L.map(x=>`<tr class="${x.r<=3?"top":""}"><td>${x.r}</td><td>${esc(x.n)}</td><td class="n">${x.m}</td><td class="n">${x.hari}</td><td class="n">${x.w}-${x.s}-${x.k}</td><td class="n"><b>${x.pt}</b></td><td class="n">${x.sel>0?"+":""}${x.sel}</td><td class="n">${Math.round(x.pct*100)}%</td><td class="n ${x.dr>.5?"up":x.dr<-.5?"dn":"mu"}">${x.dr>.5?"▲ +":x.dr<-.5?"▼ -":"– "}${Math.abs(Math.round(x.dr))}</td></tr>`).join("")+
+  `</table></div><p class="mu" style="font-size:12px;margin:8px 0 0">${ms.length} pertandingan pada ${esc(nb(BLN))}. Poin: menang 3, seri 1, kalah 0. Pemain yang lebih sering main bisa mengumpulkan poin lebih banyak, jadi lihat juga % menang dan perubahan rating. Δ Rating = total perubahan rating selama bulan itu.</p></div>`+
+  `<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap bulan ini</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="https://script.google.com/macros/s/AKfycbyCyU0Rp1_n7KUVp5OsMa-CpFfhSTc4ZCDFLoPX6wQ620uNjLu5Kn3nBUM4VK9raaXZ/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
