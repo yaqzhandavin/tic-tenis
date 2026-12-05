@@ -165,7 +165,7 @@ async function rsvp(i,add){const n=document.getElementById("me"+i).value;if(!n)r
   if(add&&has)return toast(n+" sudah terdaftar.");if(!add&&!has)return toast(n+" belum terdaftar.");
   try{const r=await api({action:"ikut",tgl:j.tgl,jam:j.jam,tempat:j.tempat,nama:n,ikut:add});
     if(r.error)return toast("Gagal: "+r.error);setData(r);cache(r);view();toast(add?"Anda terdaftar ikut.":"Pendaftaran dibatalkan.")}
-  catch(e){toast("Gagal menyimpan. Periksa koneksi internet.")}}
+  catch(e){toast("Gagal menyimpan: "+((e&&e.message)||"periksa koneksi internet"))}}
 function aturan(){
  const ul=a=>`<ul style="margin:0;padding-left:20px;line-height:1.6">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
  const row=(a,b,c)=>`<tr><td>${a}</td><td class="n up">${b}</td><td class="n dn">${c}</td></tr>`;
@@ -223,11 +223,11 @@ function bulanan(P){
   `</table></div><p class="mu" style="font-size:12px;margin:8px 0 0">${ms.length} pertandingan pada ${esc(nb(BLN))}. Poin: menang 3, seri 1, kalah 0. Pemain yang lebih sering main bisa mengumpulkan poin lebih banyak, jadi lihat juga % menang dan perubahan rating. Δ Rating = total perubahan rating selama bulan itu.</p></div>`+
   `<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap bulan ini</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="GAhttps://script.google.com/macros/s/AKfycbyCyU0Rp1_n7KUVp5OsMa-CpFfhSTc4ZCDFLoPX6wQ620uNjLu5Kn3nBUM4VK9raaXZ/execNTI_DENGAN_URL_APPS_SCRIPT";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
-async function api(b){const r=await fetch(b?API_URL:API_URL+"?action=data",b?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}:{});return r.json()}
+async function api(b){const r=await fetch(b?API_URL:API_URL+"?action=data",b?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}:{});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("Respons server tidak valid: "+t.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,110))}}
 async function loadData(quiet){
   try{const d=await api();if(d.error)throw 0;if(quiet&&d.v===D.v)return;
     const ty=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
@@ -240,7 +240,7 @@ async function commit(){D.jadwal=(D.jadwal||[]).filter(j=>j.tgl>=TODAY);
     if(r.error==="versi"){toast("Admin lain menyimpan lebih dulu. Data dimuat ulang, ulangi perubahan Anda.");EDM=null;EDJ=null;return loadData(false)}
     if(r.error)return toast("Gagal menyimpan: "+r.error);
     setData(r);cache(r);EDM=null;EDJ=null;view();toast("Tersimpan.")}
-  catch(e){toast("Gagal menyimpan. Periksa koneksi internet.")}}
+  catch(e){toast("Gagal menyimpan: "+((e&&e.message)||"periksa koneksi internet"))}}
 async function loginA(){const c=prompt("Masukkan kode admin TIC");if(!c)return;
   try{const r=await api({action:"cek",code:c.trim()});if(r.ok){CODE=c.trim();try{localStorage.setItem("tic-code",CODE)}catch(e){}ADMIN=true;view();toast("Masuk sebagai admin.")}else toast("Kode admin salah.")}catch(e){toast("Tidak bisa memeriksa kode. Periksa koneksi.")}}
 function logoutA(){CODE=null;ADMIN=false;try{localStorage.removeItem("tic-code")}catch(e){}tab="rank";view()}
