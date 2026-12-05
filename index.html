@@ -223,7 +223,7 @@ function bulanan(P){
   `</table></div><p class="mu" style="font-size:12px;margin:8px 0 0">${ms.length} pertandingan pada ${esc(nb(BLN))}. Poin: menang 3, seri 1, kalah 0. Pemain yang lebih sering main bisa mengumpulkan poin lebih banyak, jadi lihat juga % menang dan perubahan rating. Δ Rating = total perubahan rating selama bulan itu.</p></div>`+
   `<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap bulan ini</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
+const API_URL="GAhttps://script.google.com/macros/s/AKfycbyCyU0Rp1_n7KUVp5OsMa-CpFfhSTc4ZCDFLoPX6wQ620uNjLu5Kn3nBUM4VK9raaXZ/execNTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
