@@ -279,28 +279,66 @@ function chart(pts,key,inv){
   const line=pts.map((p,i)=>(i?"L":"M")+x(i)+" "+y(p[key])).join(" ");
   const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="4.5" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/><text x="${x(i)}" y="${y(p[key])-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--tx)">${fm(p[key])}</text>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">${g}${xl}<path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`}
-function saran(p,pr,rw){const t=[];
-  if(!p.m)return ["Mulailah dengan bermain beberapa pertandingan double agar rating dan peringkat Anda terbentuk. Saran yang lebih tepat akan muncul di sini setelah itu."];
-  if(pr.t==="Kidal")t.push("Sebagai pemain kidal, manfaatkan servis slice melebar ke backhand lawan yang kidal-nya berlawanan, dan servis kick dari sisi ad. Latih pola forehand cross ke backhand lawan tangan kanan.");
-  else if(pr.t==="Tangan kanan")t.push("Sebagai pemain tangan kanan, latih forehand inside-out dan variasi servis (flat, slice, kick) agar penerima sulit membaca arah bola.");
-  if(pr.p==="Spin")t.push("Pukulan spin Anda aman dan konsisten. Tambahkan beberapa bola flat saat bola pendek untuk menyelesaikan poin, terutama di dekat net.");
-  else if(pr.p==="Flat")t.push("Pukulan flat Anda cepat tetapi berisiko. Tambahkan topspin untuk margin di atas net dan bola yang lebih dalam saat rally panjang.");
-  else if(pr.p==="Kombinasi")t.push("Kombinasi spin dan flat adalah modal bagus. Tetapkan pola: spin untuk membangun poin, flat untuk menutupnya.");
-  if(pr.b==="Satu tangan")t.push("Backhand satu tangan: jaga posisi bahu dan titik kontak di depan badan. Latih slice backhand untuk bola tinggi dan saat bertahan.");
-  else if(pr.b==="Dua tangan")t.push("Backhand dua tangan: latih langkah kaki agar tidak terjepit, dan slice satu tangan untuk bola yang jauh dari jangkauan.");
-  if(p.m>=5&&p.pct<0.4)t.push("Persentase menang masih di bawah 40%. Fokus pada konsistensi: kurangi kesalahan sendiri dengan target bola yang aman, dan tingkatkan kualitas servis kedua.");
-  else if(p.m>=5&&p.pct>=0.6)t.push("Persentase menang Anda tinggi. Pertahankan, lalu tambah variasi (drop shot, lob) agar tetap unggul saat lawan sudah membaca pola Anda.");
-  if(p.m>=5&&p.s/p.m>=0.25)t.push("Cukup banyak pertandingan Anda berakhir seri. Latih ketenangan di poin penting dan strategi penutup game agar peluang menang lebih besar.");
-  if(p.m>=5&&p.gf-p.ga<0)t.push("Selisih game Anda negatif. Perhatikan game servis: jaga persentase servis pertama masuk dan hindari double fault.");
-  if(rw.length>=3){const a=rw[rw.length-1].k,b=rw[rw.length-3].k;if(a>b)t.push("Peringkat Anda turun dalam beberapa minggu terakhir. Evaluasi frekuensi latihan dan kondisi fisik, dan coba berpasangan dengan pemain berbeda untuk membaca gaya yang beragam.");else if(a<b)t.push("Peringkat Anda naik dalam beberapa minggu terakhir. Pertahankan ritme latihan ini.")}
-  t.push("Untuk double: komunikasikan pembagian area dengan pasangan, bergerak bersama ke net setelah servis atau return, dan arahkan return cross-court yang rendah.");
-  t.push("Jaga kebugaran: pemanasan 10 menit sebelum main, latihan kelincahan, dan peregangan sesudahnya untuk mengurangi risiko cedera.");
-  return t}
+function pdata(n){
+  const L=[];D.matches.forEach((m,i)=>{const a=[m[1],m[2]],b=[m[3],m[4]];let my,op,gf,ga;
+    if(a.includes(n)){my=a;op=b;gf=m[5];ga=m[6]}else if(b.includes(n)){my=b;op=a;gf=m[6];ga=m[5]}else return;
+    L.push({i,d:m[0],pt:my[0]===n?my[1]:my[0],op,gf,ga,r:gf>ga?"M":gf===ga?"S":"K"})});
+  L.sort((x,y)=>y.d.localeCompare(x.d)||y.i-x.i);
+  const PT={};L.forEach(x=>{const o=PT[x.pt]||(PT[x.pt]={n:x.pt,c:0,w:0,s:0,k:0});o.c++;if(x.r==="M")o.w++;else if(x.r==="S")o.s++;else o.k++});
+  const par=Object.values(PT).map(o=>({...o,pct:(o.w+.5*o.s)/o.c})).sort((a,b)=>b.c-a.c||b.pct-a.pct||a.n.localeCompare(b.n));
+  const l10=L.slice(0,10),c10={M:0,S:0,K:0};l10.forEach(x=>c10[x.r]++);
+  let st=0;for(const x of L){if(x.r===L[0].r)st++;else break}
+  return {L,par,l10,c10,st,sr:L.length?L[0].r:null}}
+function saran(p,pr,pd){const G=[];
+  if(!p.m)return [{h:"Mulai bermain",t:["Bermainlah beberapa pertandingan double agar rating, pasangan, dan hasil Anda terbentuk. Saran yang lebih tepat akan muncul di sini setelah itu."]}];
+  const a=[];
+  if(pr.t==="Kidal")a.push("Sebagai kidal, pasangan dengan pemain tangan kanan ideal bila Anda mengisi sisi deuce (kanan) dan pasangan di sisi ad (kiri): kedua forehand bertemu di tengah lapangan, sehingga bola tengah lebih mudah diselesaikan.");
+  else if(pr.t==="Tangan kanan")a.push("Sebagai pemain tangan kanan, sisi ad (kiri) memanfaatkan forehand untuk menguasai bola tengah. Sisi deuce (kanan) cocok bila return dan backhand cross Anda stabil. Sepakati sisi dengan pasangan dan jangan bertukar tanpa kode.");
+  if(pr.p==="Spin")a.push("Pukulan spin: return topspin tinggi dan dalam secara cross untuk menahan lawan di baseline, lalu naik ke net. Lob topspin efektif melawan pemain net yang menekan. Hindari mengumpan bola tinggi dan pendek di tengah karena mudah di-smash.");
+  else if(pr.p==="Flat")a.push("Pukulan flat: arahkan return cepat ke tengah atau ke kaki pemain net agar lawan sulit membuat sudut. Kurangi pukulan flat ke garis pinggir saat posisi sulit, dan siapkan volley serta overhead sebagai penutup poin.");
+  else if(pr.p==="Kombinasi")a.push("Pukulan kombinasi: gunakan return spin cross untuk membangun poin, lalu flat ke tengah atau kaki pemain net untuk menutupnya. Ubah pola setelah lawan mulai membaca arah bola Anda.");
+  if(pr.b==="Satu tangan")a.push("Backhand satu tangan: pakai genggaman continental untuk volley backhand dan melangkah ke depan. Saat menghadapi servis keras, pilih return slice pendek dan rendah ke kaki lawan.");
+  else if(pr.b==="Dua tangan")a.push("Backhand dua tangan: kuat untuk return cross. Latih volley backhand dengan satu tangan dan slice untuk bola yang jauh dari jangkauan agar jangkauan di net bertambah.");
+  a.push("Servis: targetkan garis T dan badan penerima untuk servis pertama, dan servis kedua dengan slice atau kick ke backhand penerima. Segera maju ke net setelah servis atau return untuk menekan.");
+  a.push("Di net: bergerak sebagai satu unit dengan pasangan. Ikuti arah bola ke samping, poaching (menyergap) saat bola cross mengarah ke tengah, dan sepakati kode tangan sebelum servis.");
+  G.push({h:"Taktik double sesuai gaya Anda",t:a});
+  const b=[],T=pd.par;
+  if(T.length){b.push("Pasangan terbanyak Anda: "+T.slice(0,3).map(o=>`${o.n} (${o.c} kali)`).join(", ")+".");
+    const bst=[...T].filter(o=>o.c>=2).sort((x,y)=>y.pct-x.pct||y.c-x.c)[0];
+    if(bst&&bst.pct>=0.6&&bst.pct>=p.pct+0.1)b.push(`Hasil terbaik Anda bersama ${bst.n}: ${bst.w}M-${bst.s}S-${bst.k}K (${Math.round(bst.pct*100)}% menang dari ${bst.c} pertandingan). Pelajari pembagian peran dan komunikasi kalian, lalu terapkan juga bersama pasangan lain.`);
+    const wst=[...T].filter(o=>o.c>=3).sort((x,y)=>x.pct-y.pct||y.c-x.c)[0];
+    if(wst&&wst.pct<=0.35&&(!bst||wst.n!==bst.n))b.push(`Hasil bersama ${wst.n} kurang baik (${wst.w}M-${wst.s}S-${wst.k}K dari ${wst.c} pertandingan). Bicarakan pembagian sisi dan area bola tengah, atau coba tukar sisi deuce dan ad.`);
+    if(p.m>=6&&T[0].c/p.m>=0.5)b.push(`Lebih dari separuh pertandingan Anda bersama ${T[0].n}. Cobalah berpasangan dengan pemain lain agar terbiasa menyesuaikan gaya dan tidak bergantung pada satu pasangan.`);
+    else if(p.m>=6&&T.length<3)b.push("Anda baru berpasangan dengan sedikit pemain. Variasi pasangan melatih adaptasi dan membuat rating lebih mencerminkan kemampuan Anda.")}
+  b.push("Sebelum main, sepakati: siapa di sisi deuce dan ad, siapa yang mengambil bola tengah (umumnya pemain dengan forehand di tengah), siapa yang mengambil lob, dan tanda formasi servis.");
+  G.push({h:"Pasangan dan kerja sama",t:b});
+  const c=[],d=pd.c10,n10=pd.l10.length;
+  if(n10){c.push(`10 pertandingan terakhir: ${d.M}M-${d.S}S-${d.K}K (${Math.round((d.M+d.S/2)/n10*100)}% menang).`);
+    if(n10>=5&&p.m>n10){const o=p.pct,rc=(d.M+d.S/2)/n10;if(rc>=o+0.15)c.push("Performa terbaru lebih baik daripada rata-rata keseluruhan Anda. Pertahankan pola latihan dan kombinasi pasangan yang sedang berjalan.");else if(rc<=o-0.15)c.push("Performa terbaru lebih rendah daripada rata-rata keseluruhan Anda. Periksa kondisi fisik, istirahat, dan kekompakan pasangan, lalu kembali ke pola dasar: servis masuk, return dalam, dan tekan di net.")}
+    if(pd.st>=3&&pd.sr==="K")c.push(`Anda kalah ${pd.st} kali beruntun. Sederhanakan permainan: utamakan return masuk ke area aman dan hindari pukulan berisiko sampai ritme kembali.`);
+    if(pd.st>=3&&pd.sr==="M")c.push(`Anda menang ${pd.st} kali beruntun. Pertahankan fokus, dan tantang diri dengan pasangan atau lawan yang lebih kuat.`)}
+  if(p.m>=5&&p.pct<0.4)c.push("Persentase menang keseluruhan di bawah 40%. Fokus pada konsistensi: servis pertama masuk lebih dari 60%, dan return masuk ke area dalam tanpa memaksa.");
+  else if(p.m>=5&&p.pct>=0.6)c.push("Persentase menang Anda tinggi. Tambahkan variasi (drop volley, lob, servis ke badan) agar tetap unggul saat lawan sudah membaca pola Anda.");
+  if(p.m>=5&&p.s/p.m>=0.25)c.push("Cukup banyak pertandingan Anda berakhir seri. Latih penutupan game penting: servis pertama di poin 30-30 atau deuce, dan keputusan yang tenang di poin akhir.");
+  if(p.m>=5&&p.gf-p.ga<0)c.push("Selisih game Anda negatif. Perhatikan game servis (hindari double fault) dan game return (arahkan return ke kaki pemain net).");
+  if(c.length)G.push({h:"Performa dan 10 pertandingan terakhir",t:c});
+  G.push({h:"Latihan double yang disarankan",t:["Return servis ke kaki pemain net: 10 kali berturut-turut, target 7 masuk.","Volley berhadapan di net bersama pasangan: 10 menit, jaga bola tetap rendah dan di depan badan.","Latihan servis dan maju ke net: 20 servis, bergantian di sisi deuce dan ad, dilanjutkan volley pertama.","Jaga kebugaran: pemanasan 10 menit, latihan kelincahan langkah samping, dan peregangan sesudah main."]});
+  return G}
+function equip(pr){const E={
+  Spin:{head:"98–100 inci² (sekitar 630–645 cm²)",pola:"Pola senar terbuka 16×19 agar spin lebih mudah",berat:"295–305 g (sudah dipasang senar), balance netral",senar:"Polyester atau co-polyester 1,20–1,25 mm. Jika lengan sensitif, pakai hybrid: polyester di mains dan multifilamen di cross",tarik:"22–25 kg (sekitar 48–55 lbs)"},
+  Flat:{head:"95–98 inci² (sekitar 615–630 cm²)",pola:"Pola lebih rapat (18×20, atau 16×19 yang rapat) untuk kontrol",berat:"300–315 g, balance netral atau sedikit berat di kepala",senar:"Multifilamen atau gut sintetis 1,25–1,30 mm. Natural gut bila anggaran mendukung",tarik:"24–27 kg (sekitar 53–60 lbs)"},
+  Kombinasi:{head:"98–100 inci² (sekitar 630–645 cm²)",pola:"Pola serbaguna 16×19",berat:"295–305 g, balance netral",senar:"Hybrid: polyester 1,25 mm di mains dan multifilamen 1,30 mm di cross",tarik:"23–26 kg (sekitar 51–57 lbs)"}}[pr.p];
+  if(!E)return null;
+  const N=["Untuk double, pilih raket yang lincah (balance tidak terlalu berat di kepala) agar volley dan reaksi di net lebih cepat.",
+   pr.b==="Satu tangan"?"Backhand satu tangan: hindari raket terlalu ringan (di bawah 300 g) agar kontak lebih stabil.":pr.b==="Dua tangan"?"Backhand dua tangan: berat 290–305 g sudah memadai. Pilih gagang yang tidak terlalu tebal agar genggaman mudah berpindah.":"",
+   "Turunkan tarikan 1–2 kg untuk tenaga dan kedalaman lebih, naikkan 1–2 kg untuk kontrol. Jika siku atau bahu nyeri, turunkan 2–3 kg dan pakai senar yang lebih lembut (multifilamen atau gut).",
+   "Panduan umum. Ukuran gagang dan senar terbaik bergantung pada postur dan kondisi lengan. Konsultasikan dengan penyenar atau pelatih sebelum membeli."].filter(Boolean);
+  return {...E,N}}
 function profil(P){
   const all=Object.values(P),pl=all.filter(p=>p.m>0).sort(cmp),pos={};pl.forEach((p,i)=>pos[p.n]=i+1);
   if(!PROF||!P[PROF]){PROF=null;const L=[...pl,...all.filter(p=>!p.m).sort((a,b)=>a.n.localeCompare(b.n))];
     return `<div class="card"><h2>👤 Profil Pemain</h2><p class="mu" style="margin:0 0 10px;font-size:13px">Pilih pemain untuk melihat profil, peringkat, dan grafik mingguan.</p><div class="pgrid">`+L.map(p=>`<div class="pc2" data-n="${esc(p.n)}" onclick="openP(this.dataset.n)">${av(p.n,64)}<div style="font-weight:700">${esc(p.n)}</div><div class="mu" style="font-size:12px">${pos[p.n]?"Peringkat #"+pos[p.n]+" · "+Math.round(p.r):"Belum berperingkat"}</div></div>`).join("")+`</div></div>`}
-  const n=PROF,p=P[n],pr=(D.profil&&D.profil[n])||{},rw=riwayat(n,P),k=pos[n]||null;
+  const n=PROF,p=P[n],pr=(D.profil&&D.profil[n])||{},rw=riwayat(n,P),k=pos[n]||null,pd=pdata(n);
   const best=rw.length?Math.min(...rw.map(x=>x.k)):null,bestR=rw.length?Math.max(...rw.map(x=>x.r)):null;
   const nm=esc(n),ph=okF(pr.f)?`<img class="pf" src="${pr.f}" alt="${nm}">`:`<div class="ph">${esc(ini(n))}</div>`;
   let h=`<p style="margin:0 0 10px"><button class="btn g" onclick="backP()">← Semua pemain</button>${ADMIN&&!EDP?' <button class="btn g" onclick="editP()">✏️ Edit profil</button>':""}</p>`;
@@ -310,9 +348,13 @@ function profil(P){
   h+=`<div class="sg">`+[["Peringkat saat ini",k?"#"+k:"–"],["Peringkat tertinggi",best?"#"+best:"–"],["Rating saat ini",p.m?Math.round(p.r):"–"],["Rating tertinggi",bestR?Math.round(bestR):"–"],["Pertandingan",p.m],["Menang-Seri-Kalah",`${p.w}-${p.s}-${p.k}`],["% Menang",Math.round(p.pct*100)+"%"],["Selisih game",(p.sel>0?"+":"")+p.sel]].map(([a,b])=>`<div class="sc2"><b>${b}</b><span>${a}</span></div>`).join("")+`</div>`;
   h+=`<div class="card"><h2>Profil Pemain</h2><div class="sc"><table><tr><td class="mu">Tipe permainan</td><td><b>${esc(pr.t||"Belum diisi")}</b></td></tr><tr><td class="mu">Pukulan</td><td><b>${esc(pr.p||"Belum diisi")}</b></td></tr><tr><td class="mu">Backhand</td><td><b>${esc(pr.b||"Belum diisi")}</b></td></tr><tr><td class="mu">Form 5 terakhir</td><td>${p.m?dots(p):"–"}</td></tr></table></div></div>`;
   h+=`<div class="card"><h2>Quotes</h2>${pr.q?`<div class="quote">“${esc(pr.q)}”</div>`:'<p class="mu" style="margin:0">Belum ada quotes.</p>'}</div>`;
+  h+=`<div class="card"><h2>🤝 3 Pasangan Terbanyak</h2>`+(pd.par.length?`<div class="pgrid">`+pd.par.slice(0,3).map((o,i)=>`<div class="pc2" data-n="${esc(o.n)}" onclick="openP(this.dataset.n)">${av(o.n,56)}<div style="font-weight:700">${i+1}. ${esc(o.n)}</div><div class="mu" style="font-size:12px">${o.c} kali · ${o.w}M-${o.s}S-${o.k}K · ${Math.round(o.pct*100)}% menang</div></div>`).join("")+`</div>`:`<p class="mu" style="margin:0">Belum ada data pasangan.</p>`)+`</div>`;
+  h+=`<div class="card"><h2>🕒 10 Pertandingan Terakhir</h2>`+(pd.l10.length?`<p class="mu" style="margin:0 0 8px;font-size:13px">${pd.c10.M} menang · ${pd.c10.S} seri · ${pd.c10.K} kalah</p><div class="sc"><table><tr><th>Tanggal</th><th>Pasangan</th><th>Lawan</th><th class="n">Skor</th><th class="n">Hasil</th></tr>`+pd.l10.map(x=>`<tr><td>${new Date(x.d+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</td><td>${esc(x.pt)}</td><td>${x.op.map(esc).join(" &amp; ")}</td><td class="n"><b>${x.gf}-${x.ga}</b></td><td class="n ${x.r==="M"?"up":x.r==="K"?"dn":"mu"}"><b>${x.r==="M"?"Menang":x.r==="S"?"Seri":"Kalah"}</b></td></tr>`).join("")+`</table></div>`:`<p class="mu" style="margin:0">Belum ada pertandingan.</p>`)+`</div>`;
   h+=`<div class="card"><h2>📈 Peringkat per Minggu</h2>${chart(rw,"k",true)}<p class="mu" style="font-size:12px;margin:6px 0 0">Posisi di akhir tiap minggu (Senin sampai Minggu). Makin atas, makin baik.</p></div>`;
   h+=`<div class="card"><h2>📊 Rating per Minggu</h2>${chart(rw,"r",false)}</div>`;
-  h+=`<div class="card"><h2>💡 Saran Pengembangan Permainan</h2><ul style="margin:0;padding-left:20px;line-height:1.6">${saran(p,pr,rw).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="mu" style="font-size:12px;margin:10px 0 0">Disusun otomatis dari profil dan statistik Anda. Saran umum, bukan pengganti pelatih.</p></div>`;
+  const EQ=equip(pr),SG=saran(p,pr,pd);
+  h+=`<div class="card"><h2>💡 Saran Pengembangan Permainan Double</h2><p class="mu" style="font-size:12px;margin:0 0 6px">Dasar analisis: profil Anda, ${p.m} pertandingan, 10 pertandingan terakhir (${pd.c10.M}M-${pd.c10.S}S-${pd.c10.K}K), dan pasangan terbanyak.</p>`+SG.map(g=>`<div style="margin-top:12px"><b>${esc(g.h)}</b><ul style="margin:4px 0 0;padding-left:20px;line-height:1.6">${g.t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")+`<p class="mu" style="font-size:12px;margin:12px 0 0">Disusun otomatis dari data di aplikasi. Saran umum untuk permainan double, bukan pengganti pelatih.</p></div>`;
+  h+=`<div class="card"><h2>🎾 Rekomendasi Raket dan Senar (Double)</h2>`+(EQ?`<p class="mu" style="font-size:12px;margin:0 0 8px">Sesuai pukulan ${esc(pr.p)}${pr.b?" dan backhand "+esc(pr.b.toLowerCase()):""}.</p><div class="sc"><table><tr><td class="mu">Ukuran kepala</td><td>${esc(EQ.head)}</td></tr><tr><td class="mu">Pola senar</td><td style="white-space:normal">${esc(EQ.pola)}</td></tr><tr><td class="mu">Berat raket</td><td style="white-space:normal">${esc(EQ.berat)}</td></tr><tr><td class="mu">Jenis senar</td><td style="white-space:normal">${esc(EQ.senar)}</td></tr><tr><td class="mu">Tarikan senar</td><td><b>${esc(EQ.tarik)}</b></td></tr></table></div><ul style="margin:10px 0 0;padding-left:20px;line-height:1.6">${EQ.N.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mu" style="margin:0">Isi tipe pukulan (spin, flat, atau kombinasi) di profil agar rekomendasi raket dan senar muncul.${ADMIN?"":" Minta admin melengkapi profil Anda."}</p>`)+`</div>`;
   return h}
 function openP(n){PROF=n;EDP=false;view();window.scrollTo(0,0)}
 function backP(){PROF=null;EDP=false;view();window.scrollTo(0,0)}
@@ -323,7 +365,7 @@ function saveProf(){const g=id=>document.getElementById(id).value,old=(D.profil&
   D.profil[PROF]={t:g("pf_t"),p:g("pf_p"),b:g("pf_b"),q:g("pf_q").trim().slice(0,160),f:rm&&rm.checked?"":(TMPF!==undefined?TMPF:(old.f||""))};TMPF=undefined;EDP=false;commit()}
 function rekExtra(j){const R=rek(j,compute());if(R.msg)return "";return "\n\n🤝 *Rekomendasi Pasangan*\n"+R.pairs.map((p,i)=>`${i+1}. ${pf(p)}`).join("\n")+(R.rest?`\nBelum berpasangan: ${R.rest}`:"")}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="https://script.google.com/macros/s/AKfycbyFpwh2DtPOzNxv8VgD2_x5TP02Mata5Pi8p9aIAoNTk1kReLQhkIGAISyIcpq-6DIs/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[],profil:{}},d)}
