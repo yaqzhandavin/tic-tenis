@@ -113,7 +113,7 @@ function copyShare(){const t=document.getElementById("sh");t.style.display="bloc
 const hari=t=>new Date(t+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const wkt=j=>String(j).replace(":",".")+" WIB";
 function upc(){return D.jadwal.map((j,i)=>({...j,i})).filter(j=>j.tgl>=TODAY).sort((a,b)=>(a.tgl+a.jam).localeCompare(b.tgl+b.jam))}
-function jCard(j,big){return `<div class="card"${big?' style="border-color:var(--gold)"':""}><h2>${big?"📅 Jadwal Berikutnya":"📅 Jadwal"}</h2><div style="font-size:17px;font-weight:700">${esc(hari(j.tgl))}</div><div style="margin:2px 0">🕖 ${esc(wkt(j.jam))}${j.tempat?` · 📍 ${esc(j.tempat)}`:""}</div>${j.cat?`<div class="mu" style="font-size:13px">${esc(j.cat)}</div>`:""}<div style="margin:10px 0 6px;font-weight:600;font-size:13px">👥 Peserta (${j.peserta.length})</div><div class="chips">${j.peserta.map(n=>`<span class="chip" style="border-style:solid;color:var(--tx)">${esc(n)}</span>`).join("")||'<span class="mu">Belum ada peserta</span>'}</div><div style="margin:12px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="me${j.i}" style="max-width:210px">${meOpts()}</select><button class="btn" onclick="rsvp(${j.i},true)">✋ Saya ikut</button><button class="btn g" onclick="rsvp(${j.i},false)">Batal ikut</button></div><p style="margin:12px 0 0"><button class="btn wa" onclick="copyJ(${j.i})">Salin jadwal untuk WhatsApp</button> <span class="mu" id="cj${j.i}" style="font-size:13px"></span></p><textarea id="tj${j.i}" rows="7" readonly style="display:none;margin-top:8px"></textarea></div>`}
+function jCard(j,big){return `<div class="card"${big?' style="border-color:var(--gold)"':""}><h2>${big?"📅 Jadwal Berikutnya":"📅 Jadwal"}</h2><div style="font-size:17px;font-weight:700">${esc(hari(j.tgl))}</div><div style="margin:2px 0">🕖 ${esc(wkt(j.jam))}${j.tempat?` · 📍 ${esc(j.tempat)}`:""}</div>${j.cat?`<div class="mu" style="font-size:13px">${esc(j.cat)}</div>`:""}<div style="margin:10px 0 6px;font-weight:600;font-size:13px">👥 Peserta (${j.peserta.length})</div><div class="chips">${j.peserta.map(n=>`<span class="chip" style="border-style:solid;color:var(--tx)">${esc(n)}</span>`).join("")||'<span class="mu">Belum ada peserta</span>'}</div><div style="margin:12px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="me${j.i}" style="max-width:210px">${meOpts()}</select><button class="btn" onclick="rsvp(${j.i},true)">✋ Saya ikut</button><button class="btn g" onclick="rsvp(${j.i},false)">Batal ikut</button></div>${rekBlock(j)}<p style="margin:12px 0 0"><button class="btn wa" onclick="copyJ(${j.i})">Salin jadwal untuk WhatsApp</button> <span class="mu" id="cj${j.i}" style="font-size:13px"></span></p><textarea id="tj${j.i}" rows="7" readonly style="display:none;margin-top:8px"></textarea></div>`}
 function jTxt(j){return `📅 *Jadwal Tenis TIC*\n${hari(j.tgl)}\n🕖 ${wkt(j.jam)}\n📍 ${j.tempat||"-"}\n`+(j.cat?j.cat+"\n":"")+`\n👥 *Peserta (${j.peserta.length})*\n`+j.peserta.map((n,k)=>`${k+1}. ${n}`).join("\n")}
 function copyJ(i){const t=jTxt(D.jadwal[i]),ta=document.getElementById("tj"+i),c=document.getElementById("cj"+i);ta.style.display="block";ta.value=t;ta.select();
   try{navigator.clipboard.writeText(t).then(()=>c.textContent="Tersalin. Tempel di WhatsApp.",()=>c.textContent="Salin manual dari kotak di bawah.")}catch(e){c.textContent="Salin manual dari kotak di bawah."}}
@@ -194,6 +194,10 @@ function aturan(){
  "<b>+2 poin bonus</b> untuk setiap hari di mana Anda bermain minimal 2 pertandingan.",
  "Contoh: bermain 3 pertandingan dalam satu hari = 3 + 2 = <b>5 poin</b>.",
  "Poin dihitung per bulan dan total. Poin keaktifan <b>tidak memengaruhi rating</b>, dan menjadi dasar penghargaan Pemain Paling Rajin."])+`</div>`+
+ `<div class="card"><h2>🤝 Rekomendasi Pasangan</h2>`+ul(["Di kartu jadwal ada bagian <b>Rekomendasi pasangan</b> (ketuk untuk membuka). Pasangan disusun dari peserta yang sudah mendaftar.",
+ "Pemain berperingkat <b>tertinggi dipasangkan dengan yang terendah</b>, lalu kedua tertinggi dengan kedua terendah, dan seterusnya, agar tiap pasangan seimbang.",
+ "Pasangan dengan kekuatan berdekatan dijadikan lawan, dan peluang menang kedua pasangan ditampilkan.",
+ "Jumlah peserta ganjil: satu pemain atau satu pasangan bergantian istirahat. Ini hanya saran dan boleh disesuaikan."])+`</div>`+
  `<div class="card"><h2>💡 Tips Menambah Poin</h2>`+ul([
  "Bermain rutin dan <b>daftarkan diri di jadwal</b> pertandingan berikutnya.",
  "Usahakan bermain <b>2 pertandingan atau lebih</b> dalam sehari untuk bonus keaktifan.",
@@ -222,8 +226,33 @@ function bulanan(P){
   L.map(x=>`<tr class="${x.r<=3?"top":""}"><td>${x.r}</td><td>${esc(x.n)}</td><td class="n">${x.m}</td><td class="n">${x.hari}</td><td class="n">${x.w}-${x.s}-${x.k}</td><td class="n"><b>${x.pt}</b></td><td class="n">${x.sel>0?"+":""}${x.sel}</td><td class="n">${Math.round(x.pct*100)}%</td><td class="n ${x.dr>.5?"up":x.dr<-.5?"dn":"mu"}">${x.dr>.5?"▲ +":x.dr<-.5?"▼ -":"– "}${Math.abs(Math.round(x.dr))}</td></tr>`).join("")+
   `</table></div><p class="mu" style="font-size:12px;margin:8px 0 0">${ms.length} pertandingan pada ${esc(nb(BLN))}. Poin: menang 3, seri 1, kalah 0. Pemain yang lebih sering main bisa mengumpulkan poin lebih banyak, jadi lihat juga % menang dan perubahan rating. Δ Rating = total perubahan rating selama bulan itu.</p></div>`+
   `<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap bulan ini</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`}
+function rek(j,P){
+  const rt=n=>P[n]?P[n].r:1000,base=[...new Set(j.peserta)].filter(n=>D.members.includes(n));
+  if(base.length<4)return {msg:"Butuh minimal 4 peserta untuk rekomendasi pasangan."};
+  const rounds=[];
+  for(let r=0;r<2;r++){
+    const L=[...base].sort((a,b)=>rt(b)-rt(a)||a.localeCompare(b));
+    let rest=null;if(L.length%2){const k=Math.max(0,Math.floor(L.length/2)-r);rest=L.splice(k,1)[0]}
+    const m=L.length/2;if(r===1&&m<2)break;
+    const H=L.slice(0,m),W=L.slice(m).reverse();
+    const pairs=H.map((a,i)=>{const b=W[(i+r)%m];return {a,b,avg:(rt(a)+rt(b))/2}}).sort((x,y)=>y.avg-x.avg);
+    const games=[];for(let i=0;i+1<pairs.length;i+=2){const A=pairs[i],B=pairs[i+1];games.push({A,B,pa:1/(1+Math.pow(10,(B.avg-A.avg)/400))})}
+    rounds.push({games,rest,sit:pairs.length%2?pairs[pairs.length-1]:null});
+  }
+  return {rounds}}
+const pf=p=>`${p.a} + ${p.b}`;
+function rekHtml(j){const R=rek(j,compute());if(R.msg)return `<p class="mu" style="font-size:13px;margin:8px 0 0">${R.msg}</p>`;
+  return `<p class="mu" style="font-size:12px;margin:8px 0">Pemain berperingkat tertinggi dipasangkan dengan yang terendah, dan seterusnya, agar kekuatan tiap pasangan seimbang. Pemain yang belum punya peringkat dihitung rating 1000. Ini saran, boleh disesuaikan di lapangan.</p>`+
+  R.rounds.map((o,k)=>`<div style="margin:10px 0"><b>Ronde ${k+1}</b>`+o.games.map((g,i)=>`<div class="team" style="margin-top:6px">Lapangan ${i+1}: <b>${esc(pf(g.A))}</b> <span class="mu">(${Math.round(g.A.avg)})</span> vs <b>${esc(pf(g.B))}</b> <span class="mu">(${Math.round(g.B.avg)})</span><div class="mu" style="font-size:12px">Peluang menang ${Math.round(g.pa*100)}% : ${Math.round((1-g.pa)*100)}%</div></div>`).join("")+
+  ((o.rest||o.sit)?`<div class="mu" style="font-size:13px;margin-top:6px">Istirahat/bergantian: ${[o.rest?esc(o.rest):"",o.sit?esc(pf(o.sit)):""].filter(Boolean).join(" · ")}</div>`:"")+`</div>`).join("")+
+  `<button class="btn g" onclick="copyRek(${j.i})">Salin rekomendasi untuk WhatsApp</button> <span class="mu" id="cr${j.i}" style="font-size:13px"></span><textarea id="tr${j.i}" rows="8" readonly style="display:none;margin-top:8px"></textarea>`}
+function rekTxt(j){const R=rek(j,compute());if(R.msg)return R.msg;
+  return `🤝 *Rekomendasi Pasangan TIC*\n${hari(j.tgl)} · ${wkt(j.jam)}\n`+R.rounds.map((o,k)=>`\n*Ronde ${k+1}*\n`+o.games.map((g,i)=>`Lapangan ${i+1}: ${pf(g.A)} (${Math.round(g.A.avg)}) vs ${pf(g.B)} (${Math.round(g.B.avg)})`).join("\n")+((o.rest||o.sit)?`\nIstirahat/bergantian: ${[o.rest||"",o.sit?pf(o.sit):""].filter(Boolean).join(" · ")}`:"")).join("\n")}
+function copyRek(i){const t=rekTxt(D.jadwal[i]),ta=document.getElementById("tr"+i),c=document.getElementById("cr"+i);ta.style.display="block";ta.value=t;ta.select();
+  try{navigator.clipboard.writeText(t).then(()=>c.textContent="Tersalin. Tempel di WhatsApp.",()=>c.textContent="Salin manual dari kotak di bawah.")}catch(e){c.textContent="Salin manual dari kotak di bawah."}}
+function rekBlock(j){return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🤝 Rekomendasi pasangan</summary>${rekHtml(j)}</details>`}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="https://script.google.com/macros/s/AKfycbxEWzdNcPgO8ugMOgjI3zee0T6dEy71wEyh1SI7rtLzWA3h1TJuMT5R9FjHNdzupVbP/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
