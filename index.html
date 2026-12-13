@@ -252,7 +252,7 @@ function copyRek(i){const t=rekTxt(D.jadwal[i]),ta=document.getElementById("tr"+
   try{navigator.clipboard.writeText(t).then(()=>c.textContent="Tersalin. Tempel di WhatsApp.",()=>c.textContent="Salin manual dari kotak di bawah.")}catch(e){c.textContent="Salin manual dari kotak di bawah."}}
 function rekBlock(j){return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🤝 Rekomendasi pasangan</summary>${rekHtml(j)}</details>`}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
+const API_URL="https://script.google.com/macros/s/AKfycbxEWzdNcPgO8ugMOgjI3zee0T6dEy71wEyh1SI7rtLzWA3h1TJuMT5R9FjHNdzupVbP/exec";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
