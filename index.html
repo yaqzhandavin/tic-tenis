@@ -44,6 +44,17 @@ select,input,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-r
 .team{border:1px solid var(--bd);border-radius:10px;padding:10px}.err{color:var(--dn);font-size:13px;min-height:18px;margin:8px 0 0}
 .note{background:var(--hi);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
 footer{text-align:center;color:var(--mu);font-size:12px;padding:0 14px 24px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pc2{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center;cursor:pointer}.pc2:hover{border-color:var(--gold)}.pc2 .av{margin:0 auto 8px}
+.av{border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--navy),var(--ac));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.phero{background:linear-gradient(135deg,#0f2a43,#17476b 70%,#1f6b4a);color:#fff;border-radius:14px;padding:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.phero img.pf,.phero .ph{width:120px;height:150px;border-radius:10px;object-fit:cover;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+.pname{font-size:28px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.1;margin:0}
+.rankbig{font-size:46px;font-weight:800;color:#e8c85a;line-height:1}.rankl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.85}
+.pchip{display:inline-block;font-size:12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:3px 10px;margin:8px 6px 0 0}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}@media(max-width:620px){.sg{grid-template-columns:repeat(2,1fr)}}
+.sc2{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.sc2 b{display:block;font-size:22px}.sc2 span{font-size:12px;color:var(--mu)}
+.quote{border-left:4px solid var(--gold);padding:6px 14px;font-size:18px;font-style:italic}
 </style></head><body>
 <header class="hero"><div class="wrap">
 <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#c9e24a"></circle><path d="M8 20c14 6 14 30 0 36M56 8c-14 6-14 30 0 36" stroke="#fff" stroke-width="3" fill="none"></path><polyline points="14,46 26,36 34,41 50,22" stroke="#0f2a43" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
@@ -52,20 +63,23 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:0 14px 24px}
 <footer>Tenis Investment Club (TIC) · tenis, investasi, dan diskusi yang sehat.</footer>
 <script type="application/json" id="data">{"demo":false,"admins":["Denny","Tsani"],"members":["Tsani","Ade R","Adri","Abul","Agus S","Alfi Zakki","Aprimon","Ari W","Arva","Bima","Cico","Gia","Hamid","Indra R","Kelvin","Aldi","Sandy","Danil","Miko","Djokovic","Hanif","Rendy","Setiaji","Tomi","Yudi Darun","Zaky","Denny","Iman"],"matches":[["2026-11-21","Djokovic","Setiaji","Abul","Bima",6,4],["2026-11-21","Abul","Bima","Denny","Hamid",6,2],["2026-11-21","Djokovic","Setiaji","Denny","Hamid",5,5],["2026-11-22","Adri","Denny","Ade R","Djokovic",6,4],["2026-11-22","Ade R","Denny","Adri","Yudi Darun",6,4],["2026-11-22","Abul","Sandy","Setiaji","Yudi Darun",6,3],["2026-11-22","Adri","Yudi Darun","Djokovic","Setiaji",5,5],["2026-11-24","Ade R","Denny","Adri","Yudi Darun",6,4]],"jadwal":[{"tgl":"2026-11-25","jam":"06:00","tempat":"Lapangan Kantor Pusat","cat":"bola disiapkan, konsumsi bawa masing-masing","peserta":["Abul","Alfi Zakki","Bima","Djokovic","Iman","Setiaji","Tsani"]}],"updated":"2026-11-24T02:36:11.168Z"}</script>
 <script>
-let D=JSON.parse(document.getElementById("data").textContent),tab="rank",ADMIN=false,shareTxt="",EDM=null,EDJ=null,CONFJ=null;D.jadwal=D.jadwal||[];
+let D=JSON.parse(document.getElementById("data").textContent),tab="rank",ADMIN=false,shareTxt="",EDM=null,EDJ=null,CONFJ=null;D.jadwal=D.jadwal||[];D.profil=D.profil||{};
 const NOW=new Date(),MON=NOW.getFullYear()+"-"+String(NOW.getMonth()+1).padStart(2,"0"),TODAY=MON+"-"+String(NOW.getDate()).padStart(2,"0");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function compute(){
   const P={};D.members.forEach(n=>P[n]={n,r:1000,m:0,w:0,s:0,k:0,gf:0,ga:0,last:null,d:0,pts:0,pm:0,days:{},form:[],dd:{}});
   const ms=D.matches.map((m,i)=>({i,date:m[0],a:[m[1],m[2]],b:[m[3],m[4]],sa:m[5],sb:m[6]})).sort((x,y)=>x.date.localeCompare(y.date)||x.i-y.i);
+  let curWk=null;const snaps=[];const snap=wk=>{const L=Object.values(P).filter(p=>p.m>0).map(p=>({n:p.n,r:p.r,pct:(p.w+.5*p.s)/p.m,sel:p.gf-p.ga,m:p.m})).sort((a,b)=>b.r-a.r||b.pct-a.pct||b.sel-a.sel||b.m-a.m||a.n.localeCompare(b.n));const o={};L.forEach((x,i)=>o[x.n]={k:i+1,r:x.r});snaps.push({wk,o})};
   for(const m of ms){
     const A=m.a.map(n=>P[n]),B=m.b.map(n=>P[n]);if([...A,...B].some(p=>!p))continue;
+    {const wk=weekOf(m.date);if(curWk!==null&&wk!==curWk)snap(curWk);curWk=wk}
     const ra=(A[0].r+A[1].r)/2,rb=(B[0].r+B[1].r)/2,ea=1/(1+Math.pow(10,(rb-ra)/400)),M=1+Math.abs(m.sa-m.sb)/(m.sa+m.sb),sa=m.sa>m.sb?1:m.sa===m.sb?.5:0;
     const run=(T,e,s,gf,ga)=>T.forEach(p=>{const K=p.m<10?40:24,d=K*M*(s-e);p.r+=d;p.d=d;p.dd[m.date]=(p.dd[m.date]||0)+d;p.m++;
       s===1?p.w++:s===.5?p.s++:p.k++;p.form.push(s===1?"M":s===.5?"S":"K");p.gf+=gf;p.ga+=ga;p.last=m.date;p.pts++;
       p.days[m.date]=(p.days[m.date]||0)+1;if(m.date.startsWith(MON))p.pm++});
     run(A,ea,sa,m.sa,m.sb);run(B,1-ea,1-sa,m.sb,m.sa);
   }
+  if(curWk!==null)snap(curWk);Object.defineProperty(P,"snaps",{value:snaps});
   Object.values(P).forEach(p=>{const ds=Object.entries(p.days).filter(([d,c])=>c>=2);p.pts+=2*ds.length;p.pm+=2*ds.filter(([d])=>d.startsWith(MON)).length;
     p.pct=p.m?(p.w+.5*p.s)/p.m:0;p.sel=p.gf-p.ga;p.idle=p.last?Math.floor((NOW-new Date(p.last+"T00:00:00"))/864e5):null});
   return P}
@@ -76,7 +90,7 @@ function view(){const fo=document.querySelector("footer");if(fo&&D.updated)fo.te
   const act=[...pl].sort((a,b)=>b.pm-a.pm||b.pts-a.pts||a.n.localeCompare(b.n));
   const last=D.matches.reduce((x,m)=>m[0]>x?m[0]:x,"");
   document.getElementById("upd").textContent=last?"Update terakhir: "+new Date(last+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"Belum ada data";
-  const tabs=[["rank","Peringkat"],["hari","Harian"],["bln","Bulanan"],["jad","Jadwal"],["act","Keaktifan"],["atur","Aturan"],["hist","Pertandingan"]];if(ADMIN)tabs.push(["adm","⚙ Admin"]);
+  const tabs=[["rank","Peringkat"],["hari","Harian"],["bln","Bulanan"],["prof","Profil"],["jad","Jadwal"],["act","Keaktifan"],["atur","Aturan"],["hist","Pertandingan"]];if(ADMIN)tabs.push(["adm","⚙ Admin"]);
   let h=D.demo?`<div class="note"><b>Data contoh.</b> Nama dan hasil di bawah hanya ilustrasi.${ADMIN?" Buka tab Admin untuk mulai dengan data nyata.":""}</div>`:"";
   h+=`<div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="copyLink()">🔗 Salin tautan</button></div><div id="shr"></div>`;
   h+=`<div class="kpi"><div class="k"><b>${pl.length}</b><span>Pemain berperingkat</span></div><div class="k"><b>${D.matches.length}</b><span>Pertandingan</span></div><div class="k"><b>${none.length}</b><span>Belum bertanding</span></div><div class="k"><b>${pl.length?Math.round(pl[0].r):"–"}</b><span>Rating tertinggi</span></div></div>`;
@@ -92,6 +106,7 @@ function view(){const fo=document.querySelector("footer");if(fo&&D.updated)fo.te
     h+=`<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap untuk WhatsApp</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`;
   }
   if(tab==="atur")h+=aturan();
+  if(tab==="prof")h+=profil(P);
   if(tab==="bln")h+=bulanan(P);
   if(tab==="hari")h+=harian(P);
   if(tab==="jad"){const u=upc();h+=u.length?u.map((j,k)=>jCard(j,k===0)).join(""):`<div class="card"><h2>📅 Jadwal</h2><p class="mu" style="margin:0">Belum ada jadwal pertandingan.${ADMIN?" Tambahkan di tab Admin.":""}</p></div>`}
@@ -114,7 +129,7 @@ const hari=t=>new Date(t+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long"
 const wkt=j=>String(j).replace(":",".")+" WIB";
 function upc(){return D.jadwal.map((j,i)=>({...j,i})).filter(j=>j.tgl>=TODAY).sort((a,b)=>(a.tgl+a.jam).localeCompare(b.tgl+b.jam))}
 function jCard(j,big){return `<div class="card"${big?' style="border-color:var(--gold)"':""}><h2>${big?"📅 Jadwal Berikutnya":"📅 Jadwal"}</h2><div style="font-size:17px;font-weight:700">${esc(hari(j.tgl))}</div><div style="margin:2px 0">🕖 ${esc(wkt(j.jam))}${j.tempat?` · 📍 ${esc(j.tempat)}`:""}</div>${j.cat?`<div class="mu" style="font-size:13px">${esc(j.cat)}</div>`:""}<div style="margin:10px 0 6px;font-weight:600;font-size:13px">👥 Peserta (${j.peserta.length})</div><div class="chips">${j.peserta.map(n=>`<span class="chip" style="border-style:solid;color:var(--tx)">${esc(n)}</span>`).join("")||'<span class="mu">Belum ada peserta</span>'}</div><div style="margin:12px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="me${j.i}" style="max-width:210px">${meOpts()}</select><button class="btn" onclick="rsvp(${j.i},true)">✋ Saya ikut</button><button class="btn g" onclick="rsvp(${j.i},false)">Batal ikut</button></div>${rekBlock(j)}<p style="margin:12px 0 0"><button class="btn wa" onclick="copyJ(${j.i})">Salin jadwal untuk WhatsApp</button> <span class="mu" id="cj${j.i}" style="font-size:13px"></span></p><textarea id="tj${j.i}" rows="7" readonly style="display:none;margin-top:8px"></textarea></div>`}
-function jTxt(j){return `📅 *Jadwal Tenis TIC*\n${hari(j.tgl)}\n🕖 ${wkt(j.jam)}\n📍 ${j.tempat||"-"}\n`+(j.cat?j.cat+"\n":"")+`\n👥 *Peserta (${j.peserta.length})*\n`+j.peserta.map((n,k)=>`${k+1}. ${n}`).join("\n")}
+function jTxt(j){return `📅 *Jadwal Tenis TIC*\n${hari(j.tgl)}\n🕖 ${wkt(j.jam)}\n📍 ${j.tempat||"-"}\n`+(j.cat?j.cat+"\n":"")+`\n👥 *Peserta (${j.peserta.length})*\n`+j.peserta.map((n,k)=>`${k+1}. ${n}`).join("\n")+rekExtra(j)}
 function copyJ(i){const t=jTxt(D.jadwal[i]),ta=document.getElementById("tj"+i),c=document.getElementById("cj"+i);ta.style.display="block";ta.value=t;ta.select();
   try{navigator.clipboard.writeText(t).then(()=>c.textContent="Tersalin. Tempel di WhatsApp.",()=>c.textContent="Salin manual dari kotak di bawah.")}catch(e){c.textContent="Salin manual dari kotak di bawah."}}
 function admJ(){const j=EDJ!=null?D.jadwal[EDJ]:{tgl:TODAY,jam:"07:00",tempat:"",cat:"",peserta:[]};
@@ -132,7 +147,7 @@ function editM(i){EDM=i;tab="adm";view();window.scrollTo(0,0)}
 function renP(){const o=document.getElementById("rn0").value,n=document.getElementById("rn1").value.trim(),er=document.getElementById("er2");
 if(!o||!n)return er.textContent="Pilih nama dan isi nama baru.";
 if(n.toLowerCase()!==o.toLowerCase()&&D.members.some(x=>x.toLowerCase()===n.toLowerCase()))return er.textContent="Nama sudah dipakai anggota lain.";
-const f=x=>x===o?n:x;D.members=D.members.map(f);D.admins=D.admins.map(f);D.matches=D.matches.map(m=>m.map((v,i)=>i>=1&&i<=4?f(v):v));D.jadwal.forEach(j=>j.peserta=j.peserta.map(f));commit()}
+const f=x=>x===o?n:x;D.members=D.members.map(f);D.admins=D.admins.map(f);D.matches=D.matches.map(m=>m.map((v,i)=>i>=1&&i<=4?f(v):v));D.jadwal.forEach(j=>j.peserta=j.peserta.map(f));if(D.profil&&D.profil[o]){D.profil[n]=D.profil[o];delete D.profil[o]}commit()}
 const APP_URL=location.href.split("#")[0];
 function openWA(t){const w=window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");if(!w)copyLink()}
 function shareApp(){const t="🎾 *TIC · Peringkat Tenis*\nLihat peringkat, jadwal, dan hasil pertandingan terbaru:\n"+APP_URL;
@@ -196,8 +211,7 @@ function aturan(){
  "Poin dihitung per bulan dan total. Poin keaktifan <b>tidak memengaruhi rating</b>, dan menjadi dasar penghargaan Pemain Paling Rajin."])+`</div>`+
  `<div class="card"><h2>🤝 Rekomendasi Pasangan</h2>`+ul(["Di kartu jadwal ada bagian <b>Rekomendasi pasangan</b> (ketuk untuk membuka). Pasangan disusun dari peserta yang sudah mendaftar.",
  "Pemain berperingkat <b>tertinggi dipasangkan dengan yang terendah</b>, lalu kedua tertinggi dengan kedua terendah, dan seterusnya, agar tiap pasangan seimbang.",
- "Pasangan dengan kekuatan berdekatan dijadikan lawan, dan peluang menang kedua pasangan ditampilkan.",
- "Jumlah peserta ganjil: satu pemain atau satu pasangan bergantian istirahat. Ini hanya saran dan boleh disesuaikan."])+`</div>`+
+ "Jika jumlah peserta ganjil, satu pemain yang berperingkat di tengah belum berpasangan dan bisa bergantian. Ini hanya saran dan boleh disesuaikan."])+`</div>`+
  `<div class="card"><h2>💡 Tips Menambah Poin</h2>`+ul([
  "Bermain rutin dan <b>daftarkan diri di jadwal</b> pertandingan berikutnya.",
  "Usahakan bermain <b>2 pertandingan atau lebih</b> dalam sehari untuk bonus keaktifan.",
@@ -228,43 +242,100 @@ function bulanan(P){
   `<div class="card"><h2>Bagikan ke WhatsApp</h2><button class="btn wa" onclick="copyShare()">Salin rekap bulan ini</button> <span id="cm" class="mu" style="font-size:13px"></span><textarea id="sh" rows="8" style="margin-top:10px;display:none" readonly></textarea></div>`}
 function rek(j,P){
   const rt=n=>P[n]?P[n].r:1000,base=[...new Set(j.peserta)].filter(n=>D.members.includes(n));
-  if(base.length<4)return {msg:"Butuh minimal 4 peserta untuk rekomendasi pasangan."};
-  const rounds=[];
-  for(let r=0;r<2;r++){
-    const L=[...base].sort((a,b)=>rt(b)-rt(a)||a.localeCompare(b));
-    let rest=null;if(L.length%2){const k=Math.max(0,Math.floor(L.length/2)-r);rest=L.splice(k,1)[0]}
-    const m=L.length/2;if(r===1&&m<2)break;
-    const H=L.slice(0,m),W=L.slice(m).reverse();
-    const pairs=H.map((a,i)=>{const b=W[(i+r)%m];return {a,b,avg:(rt(a)+rt(b))/2}}).sort((x,y)=>y.avg-x.avg);
-    const games=[];for(let i=0;i+1<pairs.length;i+=2){const A=pairs[i],B=pairs[i+1];games.push({A,B,pa:1/(1+Math.pow(10,(B.avg-A.avg)/400))})}
-    rounds.push({games,rest,sit:pairs.length%2?pairs[pairs.length-1]:null});
-  }
-  return {rounds}}
+  if(base.length<2)return {msg:"Butuh minimal 2 peserta untuk rekomendasi pasangan."};
+  const L=[...base].sort((a,b)=>rt(b)-rt(a)||a.localeCompare(b));
+  let rest=null;if(L.length%2)rest=L.splice(Math.floor(L.length/2),1)[0];
+  const m=L.length/2,H=L.slice(0,m),W=L.slice(m).reverse();
+  return {pairs:H.map((a,i)=>({a,b:W[i],avg:(rt(a)+rt(W[i]))/2})),rest}}
 const pf=p=>`${p.a} + ${p.b}`;
 function rekHtml(j){const R=rek(j,compute());if(R.msg)return `<p class="mu" style="font-size:13px;margin:8px 0 0">${R.msg}</p>`;
   return `<p class="mu" style="font-size:12px;margin:8px 0">Pemain berperingkat tertinggi dipasangkan dengan yang terendah, dan seterusnya, agar kekuatan tiap pasangan seimbang. Pemain yang belum punya peringkat dihitung rating 1000. Ini saran, boleh disesuaikan di lapangan.</p>`+
-  R.rounds.map((o,k)=>`<div style="margin:10px 0"><b>Ronde ${k+1}</b>`+o.games.map((g,i)=>`<div class="team" style="margin-top:6px">Lapangan ${i+1}: <b>${esc(pf(g.A))}</b> <span class="mu">(${Math.round(g.A.avg)})</span> vs <b>${esc(pf(g.B))}</b> <span class="mu">(${Math.round(g.B.avg)})</span><div class="mu" style="font-size:12px">Peluang menang ${Math.round(g.pa*100)}% : ${Math.round((1-g.pa)*100)}%</div></div>`).join("")+
-  ((o.rest||o.sit)?`<div class="mu" style="font-size:13px;margin-top:6px">Istirahat/bergantian: ${[o.rest?esc(o.rest):"",o.sit?esc(pf(o.sit)):""].filter(Boolean).join(" · ")}</div>`:"")+`</div>`).join("")+
-  `<button class="btn g" onclick="copyRek(${j.i})">Salin rekomendasi untuk WhatsApp</button> <span class="mu" id="cr${j.i}" style="font-size:13px"></span><textarea id="tr${j.i}" rows="8" readonly style="display:none;margin-top:8px"></textarea>`}
+  R.pairs.map((p,i)=>`<div class="team" style="margin-top:6px">Pasangan ${i+1}: <b>${esc(pf(p))}</b> <span class="mu">(rata-rata rating ${Math.round(p.avg)})</span></div>`).join("")+
+  (R.rest?`<div class="mu" style="font-size:13px;margin-top:6px">Belum berpasangan (jumlah peserta ganjil): ${esc(R.rest)}</div>`:"")+
+  `<p style="margin:10px 0 0"><button class="btn g" onclick="copyRek(${j.i})">Salin rekomendasi untuk WhatsApp</button> <span class="mu" id="cr${j.i}" style="font-size:13px"></span></p><textarea id="tr${j.i}" rows="8" readonly style="display:none;margin-top:8px"></textarea>`}
 function rekTxt(j){const R=rek(j,compute());if(R.msg)return R.msg;
-  return `🤝 *Rekomendasi Pasangan TIC*\n${hari(j.tgl)} · ${wkt(j.jam)}\n`+R.rounds.map((o,k)=>`\n*Ronde ${k+1}*\n`+o.games.map((g,i)=>`Lapangan ${i+1}: ${pf(g.A)} (${Math.round(g.A.avg)}) vs ${pf(g.B)} (${Math.round(g.B.avg)})`).join("\n")+((o.rest||o.sit)?`\nIstirahat/bergantian: ${[o.rest||"",o.sit?pf(o.sit):""].filter(Boolean).join(" · ")}`:"")).join("\n")}
+  return `🤝 *Rekomendasi Pasangan TIC*\n${hari(j.tgl)} · ${wkt(j.jam)}\n\n`+R.pairs.map((p,i)=>`${i+1}. ${pf(p)} (${Math.round(p.avg)})`).join("\n")+(R.rest?`\n\nBelum berpasangan: ${R.rest}`:"")}
 function copyRek(i){const t=rekTxt(D.jadwal[i]),ta=document.getElementById("tr"+i),c=document.getElementById("cr"+i);ta.style.display="block";ta.value=t;ta.select();
   try{navigator.clipboard.writeText(t).then(()=>c.textContent="Tersalin. Tempel di WhatsApp.",()=>c.textContent="Salin manual dari kotak di bawah.")}catch(e){c.textContent="Salin manual dari kotak di bawah."}}
 function rekBlock(j){return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">🤝 Rekomendasi pasangan</summary>${rekHtml(j)}</details>`}
+let PROF=null,EDP=false,TMPF=undefined;
+const weekOf=d=>{const t=new Date(d+"T00:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const ini=n=>n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+const okF=f=>typeof f==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f);
+function av(n,s){const f=(D.profil&&D.profil[n]&&D.profil[n].f)||"";return okF(f)?`<img class="av" src="${f}" alt="" style="width:${s}px;height:${s}px">`:`<div class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s/2.6)}px">${esc(ini(n))}</div>`}
+function riwayat(n,P){const S=P.snaps||[];if(!S.length)return [];const by={};S.forEach(s=>by[s.wk]=s.o);
+  const out=[],t=new Date(S[0].wk+"T00:00:00"),es=S[S.length-1].wk,cw=weekOf(TODAY),end=new Date((cw>es?cw:es)+"T00:00:00");let cur=null;
+  for(;t<=end;t.setDate(t.getDate()+7)){const wk=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+    if(by[wk]&&by[wk][n])cur=by[wk][n];if(cur)out.push({wk,k:cur.k,r:cur.r})}
+  return out}
+function chart(pts,key,inv){
+  if(!pts.length)return `<p class="mu" style="margin:0">Belum ada data.</p>`;
+  const W=640,H=230,L=42,R=18,T=22,B=38,vs=pts.map(p=>p[key]);let lo=Math.min(...vs),hi=Math.max(...vs);
+  if(key==="k"){lo=Math.max(1,lo-1);hi=hi+1}else{const pad=(hi-lo)*.2||10;lo-=pad;hi+=pad}
+  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1),y=v=>{const f=(v-lo)/(hi-lo);return T+(inv?f:1-f)*(H-T-B)};
+  const fm=v=>key==="k"?"#"+Math.round(v):String(Math.round(v));let g="";
+  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mu)">${fm(v)}</text>`}
+  const step=Math.ceil(pts.length/6);let xl="";pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)xl+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--mu)">${new Date(p.wk+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</text>`});
+  const line=pts.map((p,i)=>(i?"L":"M")+x(i)+" "+y(p[key])).join(" ");
+  const dots=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[key])}" r="4.5" fill="var(--gold)" stroke="var(--card)" stroke-width="2"/><text x="${x(i)}" y="${y(p[key])-9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--tx)">${fm(p[key])}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img">${g}${xl}<path d="${line}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg>`}
+function saran(p,pr,rw){const t=[];
+  if(!p.m)return ["Mulailah dengan bermain beberapa pertandingan double agar rating dan peringkat Anda terbentuk. Saran yang lebih tepat akan muncul di sini setelah itu."];
+  if(pr.t==="Kidal")t.push("Sebagai pemain kidal, manfaatkan servis slice melebar ke backhand lawan yang kidal-nya berlawanan, dan servis kick dari sisi ad. Latih pola forehand cross ke backhand lawan tangan kanan.");
+  else if(pr.t==="Tangan kanan")t.push("Sebagai pemain tangan kanan, latih forehand inside-out dan variasi servis (flat, slice, kick) agar penerima sulit membaca arah bola.");
+  if(pr.p==="Spin")t.push("Pukulan spin Anda aman dan konsisten. Tambahkan beberapa bola flat saat bola pendek untuk menyelesaikan poin, terutama di dekat net.");
+  else if(pr.p==="Flat")t.push("Pukulan flat Anda cepat tetapi berisiko. Tambahkan topspin untuk margin di atas net dan bola yang lebih dalam saat rally panjang.");
+  else if(pr.p==="Kombinasi")t.push("Kombinasi spin dan flat adalah modal bagus. Tetapkan pola: spin untuk membangun poin, flat untuk menutupnya.");
+  if(pr.b==="Satu tangan")t.push("Backhand satu tangan: jaga posisi bahu dan titik kontak di depan badan. Latih slice backhand untuk bola tinggi dan saat bertahan.");
+  else if(pr.b==="Dua tangan")t.push("Backhand dua tangan: latih langkah kaki agar tidak terjepit, dan slice satu tangan untuk bola yang jauh dari jangkauan.");
+  if(p.m>=5&&p.pct<0.4)t.push("Persentase menang masih di bawah 40%. Fokus pada konsistensi: kurangi kesalahan sendiri dengan target bola yang aman, dan tingkatkan kualitas servis kedua.");
+  else if(p.m>=5&&p.pct>=0.6)t.push("Persentase menang Anda tinggi. Pertahankan, lalu tambah variasi (drop shot, lob) agar tetap unggul saat lawan sudah membaca pola Anda.");
+  if(p.m>=5&&p.s/p.m>=0.25)t.push("Cukup banyak pertandingan Anda berakhir seri. Latih ketenangan di poin penting dan strategi penutup game agar peluang menang lebih besar.");
+  if(p.m>=5&&p.gf-p.ga<0)t.push("Selisih game Anda negatif. Perhatikan game servis: jaga persentase servis pertama masuk dan hindari double fault.");
+  if(rw.length>=3){const a=rw[rw.length-1].k,b=rw[rw.length-3].k;if(a>b)t.push("Peringkat Anda turun dalam beberapa minggu terakhir. Evaluasi frekuensi latihan dan kondisi fisik, dan coba berpasangan dengan pemain berbeda untuk membaca gaya yang beragam.");else if(a<b)t.push("Peringkat Anda naik dalam beberapa minggu terakhir. Pertahankan ritme latihan ini.")}
+  t.push("Untuk double: komunikasikan pembagian area dengan pasangan, bergerak bersama ke net setelah servis atau return, dan arahkan return cross-court yang rendah.");
+  t.push("Jaga kebugaran: pemanasan 10 menit sebelum main, latihan kelincahan, dan peregangan sesudahnya untuk mengurangi risiko cedera.");
+  return t}
+function profil(P){
+  const all=Object.values(P),pl=all.filter(p=>p.m>0).sort(cmp),pos={};pl.forEach((p,i)=>pos[p.n]=i+1);
+  if(!PROF||!P[PROF]){PROF=null;const L=[...pl,...all.filter(p=>!p.m).sort((a,b)=>a.n.localeCompare(b.n))];
+    return `<div class="card"><h2>👤 Profil Pemain</h2><p class="mu" style="margin:0 0 10px;font-size:13px">Pilih pemain untuk melihat profil, peringkat, dan grafik mingguan.</p><div class="pgrid">`+L.map(p=>`<div class="pc2" data-n="${esc(p.n)}" onclick="openP(this.dataset.n)">${av(p.n,64)}<div style="font-weight:700">${esc(p.n)}</div><div class="mu" style="font-size:12px">${pos[p.n]?"Peringkat #"+pos[p.n]+" · "+Math.round(p.r):"Belum berperingkat"}</div></div>`).join("")+`</div></div>`}
+  const n=PROF,p=P[n],pr=(D.profil&&D.profil[n])||{},rw=riwayat(n,P),k=pos[n]||null;
+  const best=rw.length?Math.min(...rw.map(x=>x.k)):null,bestR=rw.length?Math.max(...rw.map(x=>x.r)):null;
+  const nm=esc(n),ph=okF(pr.f)?`<img class="pf" src="${pr.f}" alt="${nm}">`:`<div class="ph">${esc(ini(n))}</div>`;
+  let h=`<p style="margin:0 0 10px"><button class="btn g" onclick="backP()">← Semua pemain</button>${ADMIN&&!EDP?' <button class="btn g" onclick="editP()">✏️ Edit profil</button>':""}</p>`;
+  h+=`<div class="phero">${ph}<div style="flex:1;min-width:180px"><p class="pname">${nm}</p><div class="rankl" style="margin-top:4px">Tenis Investment Club</div><div style="display:flex;gap:22px;margin-top:12px;align-items:flex-end"><div><div class="rankl">Peringkat</div><div class="rankbig">${k?"#"+k:"–"}</div></div><div><div class="rankl">Rating</div><div class="rankbig" style="font-size:30px;color:#fff">${p.m?Math.round(p.r):"–"}</div></div></div><div>${[pr.t,pr.p?"Pukulan "+pr.p:"",pr.b?"Backhand "+pr.b:""].filter(Boolean).map(x=>`<span class="pchip">${esc(x)}</span>`).join("")}</div></div></div>`;
+  if(EDP&&ADMIN){const so=(a,v)=>a.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+    h+=`<div class="card"><h2>Edit Profil · ${nm}</h2><label>Foto (otomatis dipotong persegi dan dikecilkan)</label><input type="file" accept="image/*" onchange="pickFoto(this)"><div id="fprev" style="margin:8px 0">${okF(pr.f)?`<img class="av" src="${pr.f}" style="width:90px;height:90px" alt="">`:""}</div>${okF(pr.f)?'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pf_rm" style="width:auto"> Hapus foto</label>':""}<div class="grid" style="margin-top:10px"><div><label>Tipe permainan</label><select id="pf_t">${so(["","Tangan kanan","Kidal"],pr.t||"")}</select></div><div><label>Pukulan</label><select id="pf_p">${so(["","Spin","Flat","Kombinasi"],pr.p||"")}</select></div><div><label>Backhand</label><select id="pf_b">${so(["","Satu tangan","Dua tangan"],pr.b||"")}</select></div></div><div style="margin-top:10px"><label>Quotes (maks. 160 karakter)</label><textarea id="pf_q" rows="3" maxlength="160">${esc(pr.q||"")}</textarea></div><p style="margin:12px 0 0"><button class="btn" onclick="saveProf()">Simpan profil</button> <button class="btn g" onclick="EDP=false;view()">Batal</button></p></div>`}
+  h+=`<div class="sg">`+[["Peringkat saat ini",k?"#"+k:"–"],["Peringkat tertinggi",best?"#"+best:"–"],["Rating saat ini",p.m?Math.round(p.r):"–"],["Rating tertinggi",bestR?Math.round(bestR):"–"],["Pertandingan",p.m],["Menang-Seri-Kalah",`${p.w}-${p.s}-${p.k}`],["% Menang",Math.round(p.pct*100)+"%"],["Selisih game",(p.sel>0?"+":"")+p.sel]].map(([a,b])=>`<div class="sc2"><b>${b}</b><span>${a}</span></div>`).join("")+`</div>`;
+  h+=`<div class="card"><h2>Profil Pemain</h2><div class="sc"><table><tr><td class="mu">Tipe permainan</td><td><b>${esc(pr.t||"Belum diisi")}</b></td></tr><tr><td class="mu">Pukulan</td><td><b>${esc(pr.p||"Belum diisi")}</b></td></tr><tr><td class="mu">Backhand</td><td><b>${esc(pr.b||"Belum diisi")}</b></td></tr><tr><td class="mu">Form 5 terakhir</td><td>${p.m?dots(p):"–"}</td></tr></table></div></div>`;
+  h+=`<div class="card"><h2>Quotes</h2>${pr.q?`<div class="quote">“${esc(pr.q)}”</div>`:'<p class="mu" style="margin:0">Belum ada quotes.</p>'}</div>`;
+  h+=`<div class="card"><h2>📈 Peringkat per Minggu</h2>${chart(rw,"k",true)}<p class="mu" style="font-size:12px;margin:6px 0 0">Posisi di akhir tiap minggu (Senin sampai Minggu). Makin atas, makin baik.</p></div>`;
+  h+=`<div class="card"><h2>📊 Rating per Minggu</h2>${chart(rw,"r",false)}</div>`;
+  h+=`<div class="card"><h2>💡 Saran Pengembangan Permainan</h2><ul style="margin:0;padding-left:20px;line-height:1.6">${saran(p,pr,rw).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="mu" style="font-size:12px;margin:10px 0 0">Disusun otomatis dari profil dan statistik Anda. Saran umum, bukan pengganti pelatih.</p></div>`;
+  return h}
+function openP(n){PROF=n;EDP=false;view();window.scrollTo(0,0)}
+function backP(){PROF=null;EDP=false;view();window.scrollTo(0,0)}
+function editP(){EDP=true;TMPF=undefined;view()}
+function pickFoto(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=180;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,180,180);TMPF=c.toDataURL("image/jpeg",0.72);const pv=document.getElementById("fprev");if(pv)pv.innerHTML=`<img class="av" src="${TMPF}" style="width:90px;height:90px" alt="">`};im.src=rd.result};rd.readAsDataURL(f)}
+function saveProf(){const g=id=>document.getElementById(id).value,old=(D.profil&&D.profil[PROF])||{};D.profil=D.profil||{};const rm=document.getElementById("pf_rm");
+  D.profil[PROF]={t:g("pf_t"),p:g("pf_p"),b:g("pf_b"),q:g("pf_q").trim().slice(0,160),f:rm&&rm.checked?"":(TMPF!==undefined?TMPF:(old.f||""))};TMPF=undefined;EDP=false;commit()}
+function rekExtra(j){const R=rek(j,compute());if(R.msg)return "";return "\n\n🤝 *Rekomendasi Pasangan*\n"+R.pairs.map((p,i)=>`${i+1}. ${pf(p)}`).join("\n")+(R.rest?`\nBelum berpasangan: ${R.rest}`:"")}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="https://script.google.com/macros/s/AKfycbxEWzdNcPgO8ugMOgjI3zee0T6dEy71wEyh1SI7rtLzWA3h1TJuMT5R9FjHNdzupVbP/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
-function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[]},d)}
+function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[],profil:{}},d)}
 async function api(b){const r=await fetch(b?API_URL:API_URL+"?action=data",b?{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}:{});const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error("Respons server tidak valid: "+t.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,110))}}
 async function loadData(quiet){
-  try{const d=await api();if(d.error)throw 0;if(quiet&&d.v===D.v)return;
+  try{if(quiet){const q=await (await fetch(API_URL+"?action=ver")).json();if(q.v&&q.v===D.v)return}const d=await api();if(d.error)throw 0;if(quiet&&d.v===D.v)return;
     const ty=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
     if(quiet&&(tab==="adm"||ty))return;setData(d);cache(d);view()}
   catch(e){if(!quiet)toast("Tidak bisa memuat data terbaru. Menampilkan data tersimpan.")}}
 async function commit(){D.jadwal=(D.jadwal||[]).filter(j=>j.tgl>=TODAY);
   if(!CODE)return toast("Masuk sebagai admin dulu (tombol 🔑 Admin).");
-  try{const r=await api({action:"simpan",code:CODE,v:D.v,data:{members:D.members,matches:D.matches,jadwal:D.jadwal,admins:D.admins}});
+  try{const r=await api({action:"simpan",code:CODE,v:D.v,data:{members:D.members,matches:D.matches,jadwal:D.jadwal,admins:D.admins,profil:D.profil||{}}});
     if(r.error==="kode"){toast("Kode admin salah.");return logoutA()}
     if(r.error==="versi"){toast("Admin lain menyimpan lebih dulu. Data dimuat ulang, ulangi perubahan Anda.");EDM=null;EDJ=null;return loadData(false)}
     if(r.error)return toast("Gagal menyimpan: "+r.error);
