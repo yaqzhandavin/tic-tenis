@@ -323,7 +323,7 @@ function saveProf(){const g=id=>document.getElementById(id).value,old=(D.profil&
   D.profil[PROF]={t:g("pf_t"),p:g("pf_p"),b:g("pf_b"),q:g("pf_q").trim().slice(0,160),f:rm&&rm.checked?"":(TMPF!==undefined?TMPF:(old.f||""))};TMPF=undefined;EDP=false;commit()}
 function rekExtra(j){const R=rek(j,compute());if(R.msg)return "";return "\n\n🤝 *Rekomendasi Pasangan*\n"+R.pairs.map((p,i)=>`${i+1}. ${pf(p)}`).join("\n")+(R.rest?`\nBelum berpasangan: ${R.rest}`:"")}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
+const API_URL="https://script.google.com/macros/s/AKfycbyFpwh2DtPOzNxv8VgD2_x5TP02Mata5Pi8p9aIAoNTk1kReLQhkIGAISyIcpq-6DIs/exec";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[],profil:{}},d)}
