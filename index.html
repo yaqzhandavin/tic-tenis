@@ -354,7 +354,7 @@ function profil(P){
   h+=`<div class="card"><h2>📊 Rating per Minggu</h2>${chart(rw,"r",false)}</div>`;
   const hasAI=typeof API_URL!=="undefined"&&String(API_URL).indexOf("http")===0;
   const fx={profil:{t:pr.t||"",p:pr.p||"",b:pr.b||""},pos:k||0,r:Math.round(p.r),best:best||0,bestR:Math.round(bestR||0),m:p.m,w:p.w,s:p.s,l:p.k,pct:Math.round(p.pct*100),sel:p.sel,f10:pd.c10,st:{j:pd.sr||"",n:pd.st},n:pl.length,par:pd.par.slice(0,5).map(o=>({n:o.n,c:o.c,w:o.w,s:o.s,k:o.k})),l10:pd.l10.map(x=>({d:x.d,pt:x.pt,op:x.op,gf:x.gf,ga:x.ga,r:x.r})),rw:rw.slice(-8).map(x=>({wk:x.wk,k:x.k,r:Math.round(x.r)}))};
-  const sig=hsh(JSON.stringify(fx)),ac=AIC[n];let mode="rule";
+  const sig=hsh(JSON.stringify(fx)),ac=aiAda(AIC[n]&&AIC[n].res)?AIC[n]:null;let mode="rule";
   if(hasAI&&p.m>0){if(ac){mode="ai";if(ac.sig!==sig&&!AIERR[n])aiFetch(n,fx,sig)}else if(!AIERR[n]){mode="load";aiFetch(n,fx,sig)}}
   if(mode==="ai"){const upd=ac.sig!==sig&&INFL[n+"|"+sig]&&!AIERR[n];
     h+=`<div class="card"><h2>🤖 Saran Pengembangan dari AI (Double)</h2>${upd?'<p class="mu" style="font-size:12px;margin:0 0 6px">Memperbarui saran sesuai data terbaru…</p>':""}${aiHtml(ac.res)}<p class="mu" style="font-size:12px;margin:12px 0 0">Disusun oleh model AI dari profil, peringkat, pasangan terbanyak, 10 pertandingan terakhir, dan tren mingguan ${nm}${ac.t?`. Diperbarui ${esc(new Date(ac.t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}`:""}. Saran dibuat ulang otomatis saat data berubah. Saran umum, bukan pengganti pelatih atau dokter.</p></div>`}
@@ -373,10 +373,11 @@ function saveProf(){const g=id=>document.getElementById(id).value,old=(D.profil&
 function rekExtra(j){const R=rek(j,compute());if(R.msg)return "";return "\n\n🤝 *Rekomendasi Pasangan*\n"+R.pairs.map((p,i)=>`${i+1}. ${pf(p)}`).join("\n")+(R.rest?`\nBelum berpasangan: ${R.rest}`:"")}
 const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
 let AIC={},AIERR={},INFL={};try{AIC=JSON.parse(localStorage.getItem("tic-ai")||"{}")}catch(e){}
-const aiErr=c=>c==="ai-belum-diatur"?"Saran AI belum diaktifkan oleh admin (kunci API belum dipasang).":c==="batas-harian"?"Batas penggunaan AI hari ini sudah tercapai.":c==="ai-gagal-429"?"Kuota AI gratis hari ini sudah habis. Coba lagi besok.":/^ai-gagal-(400|401|403|404)$/.test(c)?"Kunci API atau nama model AI tidak valid. Hubungi admin.":"Saran AI sementara tidak tersedia.";
+const aiAda=r=>!!(r&&(r.teks||r.ringkasan||(r.kekuatan&&r.kekuatan.length)||(r.perbaikan&&r.perbaikan.length)||(r.pasangan&&r.pasangan.length)||(r.latihan&&r.latihan.length)));
+const aiErr=c=>c==="ai-belum-diatur"?"Saran AI belum diaktifkan oleh admin (kunci API belum dipasang).":c==="batas-harian"?"Batas penggunaan AI hari ini sudah tercapai.":c==="ai-gagal-kosong"?"AI mengirim jawaban kosong. Coba lagi nanti.":c==="ai-gagal-429"?"Kuota AI gratis hari ini sudah habis. Coba lagi besok.":/^ai-gagal-(400|401|403|404)$/.test(c)?"Kunci API atau nama model AI tidak valid. Hubungi admin.":"Saran AI sementara tidak tersedia.";
 async function aiFetch(n,f,sig){const key=n+"|"+sig;if(INFL[key])return;INFL[key]=1;
   try{const r=await api({action:"saran",nama:n,sig,facts:f});
-    if(r&&r.saran){delete AIERR[n];AIC[n]={sig:r.sig||sig,res:r.saran,t:r.waktu,st:r.status};try{localStorage.setItem("tic-ai",JSON.stringify(AIC))}catch(e){}}
+    if(r&&r.saran&&aiAda(r.saran)){delete AIERR[n];AIC[n]={sig:r.sig||sig,res:r.saran,t:r.waktu,st:r.status};try{localStorage.setItem("tic-ai",JSON.stringify(AIC))}catch(e){}}
     else AIERR[n]=(r&&r.error)||"gagal"}
   catch(e){AIERR[n]="gagal"}
   if(tab==="prof"&&PROF===n)view()}
@@ -386,7 +387,7 @@ function aiHtml(r){if(r.teks)return `<p style="margin:0;line-height:1.6">${esc(r
   return (r.ringkasan?`<p style="margin:0;line-height:1.6">${esc(r.ringkasan)}</p>`:"")+sec("Kekuatan Anda",r.kekuatan)+sec("Yang perlu ditingkatkan (double)",r.perbaikan)+sec("Pasangan dan kerja sama",r.pasangan)+sec("Latihan 2 minggu ke depan",r.latihan)+
   (rows.length?`<div style="margin-top:12px"><b>Raket dan senar yang cocok</b><div class="sc"><table>${rows.map(x=>`<tr><td class="mu">${x[0]}</td><td style="white-space:normal">${esc(x[1])}</td></tr>`).join("")}</table></div>${e.catatan?`<p class="mu" style="font-size:12px;margin:6px 0 0">${esc(e.catatan)}</p>`:""}</div>`:"")}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="https://script.google.com/macros/s/AKfycbzr0hJ0ihJU63lwppkm7Ftz9JG2tVuGtr-HXlqVeRw5aYiNVkHyM7vFgJzcPeL__9La/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[],profil:{}},d)}
