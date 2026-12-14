@@ -387,7 +387,7 @@ function aiHtml(r){if(r.teks)return `<p style="margin:0;line-height:1.6">${esc(r
   return (r.ringkasan?`<p style="margin:0;line-height:1.6">${esc(r.ringkasan)}</p>`:"")+sec("Kekuatan Anda",r.kekuatan)+sec("Yang perlu ditingkatkan (double)",r.perbaikan)+sec("Pasangan dan kerja sama",r.pasangan)+sec("Latihan 2 minggu ke depan",r.latihan)+
   (rows.length?`<div style="margin-top:12px"><b>Raket dan senar yang cocok</b><div class="sc"><table>${rows.map(x=>`<tr><td class="mu">${x[0]}</td><td style="white-space:normal">${esc(x[1])}</td></tr>`).join("")}</table></div>${e.catatan?`<p class="mu" style="font-size:12px;margin:6px 0 0">${esc(e.catatan)}</p>`:""}</div>`:"")}
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#0f2a43;color:#fff;padding:12px 14px;border-radius:10px;z-index:9;font-size:14px";document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}
-const API_URL="GANTI_DENGAN_URL_APPS_SCRIPThttps://script.google.com/macros/s/AKfycbzr0hJ0ihJU63lwppkm7Ftz9JG2tVuGtr-HXlqVeRw5aYiNVkHyM7vFgJzcPeL__9La/exec";
+const API_URL="GANTI_DENGAN_URL_APPS_SCRIPT";
 let CODE=null;try{CODE=localStorage.getItem("tic-code")}catch(e){}
 const cache=d=>{try{localStorage.setItem("tic-data",JSON.stringify(d))}catch(e){}};
 function setData(d){D=Object.assign({members:[],matches:[],jadwal:[],admins:[],profil:{}},d)}
